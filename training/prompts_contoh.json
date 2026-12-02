@@ -1,0 +1,18 @@
+{
+  "seeds": [42, 123, 777],
+  "steps": 30,
+  "guidance": 7.0,
+  "negative_prompt": "blurry, low quality, text, watermark",
+  "kue": {
+    "klepon": [
+      "a photo of klepon, on a banana leaf",
+      "a photo of klepon on a white plate, top view",
+      "a close-up photo of klepon, cut in half showing palm sugar filling"
+    ],
+    "serabi": [
+      "a photo of serabi, on a banana leaf",
+      "a photo of serabi on a white plate, top view",
+      "a close-up photo of serabi with kinca sauce"
+    ]
+  }
+}
