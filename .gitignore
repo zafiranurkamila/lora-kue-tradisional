@@ -26,3 +26,6 @@ venv/
 # gradio
 flagged/
 .gradio/
+
+# skrip training resmi diffusers (diunduh otomatis oleh training/latih.py)
+training/vendor/

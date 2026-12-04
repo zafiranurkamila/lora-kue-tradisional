@@ -1,0 +1,8 @@
+{
+  "dasar": "r16_baseline.json",
+  "nama": "lr5e-5",
+  "catatan": "Eksperimen: learning rate setengah dari baseline (belajar lebih pelan, lebih stabil).",
+  "args": {
+    "learning_rate": 5e-5
+  }
+}

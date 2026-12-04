@@ -1,0 +1,10 @@
+{
+  "dasar": "r16_baseline.json",
+  "nama": "tes_dummy",
+  "catatan": "Tes asap: cek training jalan, muat di VRAM, dan ukur waktu per langkah. Buat datanya dulu dengan training/buat_dummy.py.",
+  "data": "data/dummy/train",
+  "args": {
+    "max_train_steps": 20,
+    "checkpointing_steps": 10
+  }
+}

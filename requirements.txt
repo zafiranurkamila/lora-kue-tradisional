@@ -10,4 +10,5 @@ bitsandbytes==0.50.2
 datasets==5.2.0
 tensorboard==2.22.0
 gradio==6.33.0
+matplotlib
 pillow
