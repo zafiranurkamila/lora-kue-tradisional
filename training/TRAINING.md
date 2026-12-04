@@ -158,7 +158,7 @@ Tabel ringkas eksperimen (isi setelah semua run selesai):
 
 | Langkah | Pesan error (salin utuh) | Penyebab | Solusi |
 |---|---|---|---|
-| | | | |
+| 1 | `OSError: madebyollin/sdxl-vae-fp16-fix does not appear to have a file named diffusion_pytorch_model.fp16.bin.` | Skrip resmi memakai `--variant fp16` untuk semua model, termasuk VAE. Repo VAE fp16-fix tidak punya file varian fp16 | `pretrained_vae_model_name_or_path` dihapus dari config. Training memakai VAE bawaan SDXL dalam float32 (skrip otomatis memakai fp32 untuk VAE bawaan, jadi tidak ada risiko NaN). VAE tidak ikut dilatih, jadi generate tetap boleh memakai VAE fp16-fix |
 
 Kemungkinan masalah yang sudah diantisipasi:
 - **Out of memory:** turunkan `resolution` ke 768 di config, atau matikan `random_flip`. Pastikan game dan aplikasi lain ditutup.

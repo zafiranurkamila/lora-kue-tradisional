@@ -81,7 +81,7 @@ Titik awal hyperparameter. Perubahan dari nilai ini dicatat sebagai eksperimen.
 | Langkah | 1500–3000 |
 | Presisi | bf16 |
 | Hemat VRAM | gradient checkpointing, Adam 8-bit |
-| VAE | `madebyollin/sdxl-vae-fp16-fix` |
+| VAE | Training: VAE bawaan SDXL dalam float32. Generate: `madebyollin/sdxl-vae-fp16-fix` (lihat `training/TRAINING.md`, catatan error) |
 | Seed | 42 |
 | Validasi | prompt dan seed tetap, simpan gambar tiap 250–500 langkah |
 | Log | TensorBoard |
