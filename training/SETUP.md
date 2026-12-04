@@ -76,8 +76,10 @@ Semua baris harus berstatus `OK`. Kalau ada yang `GAGAL`, lihat pesan di bawahny
 Setelah semuanya OK, kunci versi library:
 
 ```powershell
-pip freeze > training/versi_terpasang.txt
+pip freeze | Out-File -Encoding ascii training/versi_terpasang.txt
 ```
+
+Jangan memakai `pip freeze > ...` di Windows PowerShell 5.1, karena `>` menyimpan file sebagai UTF-16 dan GitHub menampilkannya sebagai file biner.
 
 Versi paket utama dari file itu sudah dipindahkan ke `requirements.txt`.
 
@@ -132,4 +134,5 @@ Skrip yang sama dipakai lagi setelah training. Tambahkan `--lora` dan ganti `--n
 | 5, 6 | `W... flop_counter.py:29] triton not found; flop counting will not work for triton kernels` | Triton tidak tersedia resmi di Windows | Aman diabaikan, hanya peringatan; tidak dipakai di proyek ini |
 | 6 | `UserWarning: The local_dir_use_symlinks argument is deprecated and ignored in hf_hub_download` | Peringatan internal library `huggingface_hub` | Aman diabaikan |
 | 6 | `Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN...` | Unduh model tanpa login Hugging Face, kecepatan dibatasi | Opsional: buat token gratis di huggingface.co lalu `setx HF_TOKEN <token>`; tanpa token tetap berhasil, hanya lebih lambat |
+| 5 | Tidak ada pesan error, tetapi GitHub menampilkan `versi_terpasang.txt` sebagai file biner | `pip freeze > file` di PowerShell 5.1 menyimpan dengan encoding UTF-16 | Simpan ulang dengan `pip freeze \| Out-File -Encoding ascii training/versi_terpasang.txt` |
 | 6 | `FutureWarning: torch_dtype is deprecated and will be removed in version 1.0.0. Please use dtype instead.` | diffusers 0.43 mengganti nama argumen `torch_dtype` menjadi `dtype` | `training/pipeline.py` diubah memakai `dtype=` |
