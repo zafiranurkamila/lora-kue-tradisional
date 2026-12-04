@@ -78,7 +78,7 @@ Titik awal hyperparameter. Perubahan dari nilai ini dicatat sebagai eksperimen.
 | LoRA rank | 16 (alpha = rank, bawaan skrip) |
 | Learning rate | 1e-4, scheduler constant |
 | Batch size | 1, gradient accumulation 4 |
-| Langkah | 1500–3000 |
+| Langkah | 1500 (perkiraan 2,8 jam per run di PC Zafira) |
 | Presisi | bf16 |
 | Hemat VRAM | gradient checkpointing, Adam 8-bit |
 | VAE | Training: VAE bawaan SDXL dalam float32. Generate: `madebyollin/sdxl-vae-fp16-fix` (lihat `training/TRAINING.md`, catatan error) |
