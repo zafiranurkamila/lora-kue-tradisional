@@ -13,13 +13,15 @@ Hasil ada di outputs/<nama run>/:
     checkpoint-<langkah>/              checkpoint berkala (berisi LoRA pada langkah itu)
     logs/                              log TensorBoard (train_loss)
     konfigurasi.json, perintah.txt     untuk replikasi dan laporan
-    ringkasan.json                     waktu training dan status
+    ringkasan.json                     waktu training, puncak VRAM, dan status
 """
 
 import argparse
 import json
+import shutil
 import subprocess
 import sys
+import threading
 import time
 import urllib.request
 from datetime import datetime
@@ -59,6 +61,41 @@ def pastikan_skrip():
     print(f"Mengunduh skrip training resmi diffusers v{versi}...")
     urllib.request.urlretrieve(url, tujuan)
     return tujuan
+
+
+class PantauVram:
+    """Catat pemakaian VRAM tertinggi lewat nvidia-smi selama training berjalan.
+
+    Angkanya pemakaian seluruh GPU, jadi termasuk sekitar 0,5 GB yang dipakai Windows.
+    """
+
+    def __init__(self, jeda=5):
+        self.jeda = jeda
+        self.puncak_mib = None
+        self._berhenti = threading.Event()
+        self._thread = threading.Thread(target=self._jalan, daemon=True)
+
+    def _jalan(self):
+        perintah = ["nvidia-smi", "--query-gpu=memory.used", "--format=csv,noheader,nounits", "--id=0"]
+        while not self._berhenti.is_set():
+            try:
+                mib = int(subprocess.check_output(perintah, text=True, timeout=10).strip())
+                self.puncak_mib = max(self.puncak_mib or 0, mib)
+            except (OSError, ValueError, subprocess.SubprocessError):
+                pass
+            self._berhenti.wait(self.jeda)
+
+    def __enter__(self):
+        if shutil.which("nvidia-smi"):
+            self._thread.start()
+        return self
+
+    def __exit__(self, *_):
+        self._berhenti.set()
+
+    @property
+    def puncak_gb(self):
+        return None if self.puncak_mib is None else round(self.puncak_mib / 1024, 1)
 
 
 def ke_argumen(args):
@@ -102,18 +139,21 @@ def main():
 
     mulai = datetime.now()
     t0 = time.perf_counter()
-    kode = subprocess.call(perintah)
+    with PantauVram() as vram:
+        kode = subprocess.call(perintah)
     menit = (time.perf_counter() - t0) / 60
 
     ringkasan = {
         "nama": cfg["nama"],
         "mulai": mulai.strftime("%Y-%m-%d %H:%M"),
         "durasi_menit": round(menit, 1),
+        "puncak_vram_gb": vram.puncak_gb,
         "berhasil": kode == 0,
         "lanjutan": a.lanjut,
     }
     (out / "ringkasan.json").write_text(json.dumps(ringkasan, indent=2), encoding="utf-8")
-    print(f"\n{'Selesai' if kode == 0 else 'GAGAL (kode ' + str(kode) + ')'} dalam {menit:.1f} menit. Hasil di {out}")
+    status = "Selesai" if kode == 0 else f"GAGAL (kode {kode})"
+    print(f"\n{status} dalam {menit:.1f} menit. Puncak VRAM {vram.puncak_gb} GB. Hasil di {out}")
     sys.exit(kode)
 
 

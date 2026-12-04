@@ -37,22 +37,18 @@ python training/buat_dummy.py
 python training/latih.py training/configs/tes_dummy.json
 ```
 
-Selama jalan, buka PowerShell kedua dan pantau VRAM:
+`latih.py` mencatat puncak VRAM otomatis lewat `nvidia-smi` setiap 5 detik, lalu menyimpannya di `outputs/<run>/ringkasan.json`. Angka ini pemakaian seluruh GPU, termasuk sekitar 0,5 GB yang dipakai Windows.
 
-```powershell
-nvidia-smi -l 5
-```
-
-Yang dicatat untuk laporan:
+**Hasil di PC Zafira (4 Des 2026):**
 
 | Hal | Hasil |
 |---|---|
-| Berhasil sampai selesai? | |
-| Detik per langkah (lihat progress bar) | |
-| Puncak VRAM dari `nvidia-smi` | |
-| Total waktu (dari `outputs/tes_dummy/ringkasan.json`) | |
+| Berhasil sampai selesai? | Ya. checkpoint-10, checkpoint-20, dan LoRA akhir tersimpan, tanpa out of memory |
+| Detik per langkah | **6,72 detik** (1 langkah = 4 gambar, karena gradient accumulation 4) |
+| Waktu training 20 langkah | 2 menit 20 detik |
+| Total waktu | 27,1 menit, tetapi sekitar 24 menit di antaranya mengunduh VAE varian fp16 untuk pertama kali (hanya sekali) |
 
-Dari detik per langkah bisa diperkirakan lama run utama: 2000 langkah × detik per langkah.
+Perkiraan run utama: 1500 langkah × 6,72 detik ≈ **2,8 jam per run**. Empat run (baseline + 3 eksperimen) sekitar 11 jam, jadi bisa dijalankan bergantian di malam hari.
 
 Setelah itu cek bahwa LoRA hasil tes bisa dimuat:
 
@@ -82,7 +78,7 @@ python training/latih.py training/configs/r16_baseline.json
 | `rank` | 16 | Kapasitas cukup untuk 4–5 objek baru, file LoRA tetap kecil |
 | `learning_rate` | 1e-4, constant | Nilai umum untuk LoRA SDXL |
 | `train_batch_size` × `gradient_accumulation_steps` | 1 × 4 | Batch efektif 4 tanpa melebihi VRAM |
-| `max_train_steps` | 2000 | Sekitar 10–15 kali melihat tiap gambar untuk 150–200 gambar dengan batch efektif 4 |
+| `max_train_steps` | 1500 | 1500 × 4 = 6000 gambar dilihat, yaitu sekitar 30–40 kali per foto untuk 150–200 foto. Kalau checkpoint akhir sudah overfit, galeri menunjukkan checkpoint sebelumnya yang lebih baik. Lama sekitar 2,8 jam |
 | `checkpointing_steps` | 250 | Bahan galeri per checkpoint dan cadangan kalau berhenti |
 | `gradient_checkpointing`, `use_8bit_adam` | aktif | Hemat VRAM |
 | `mixed_precision` | bf16 | Didukung RTX 5060 Ti, lebih stabil dari fp16 |
@@ -147,10 +143,10 @@ Tabel ringkas eksperimen (isi setelah semua run selesai):
 
 | Run | Rank | LR | Langkah | Waktu | Loss akhir (halus) | Catatan visual |
 |---|---|---|---|---|---|---|
-| r16_baseline | 16 | 1e-4 | 2000 | | | |
-| r8 | 8 | 1e-4 | 2000 | | | |
-| r32 | 32 | 1e-4 | 2000 | | | |
-| lr5e-5 | 16 | 5e-5 | 2000 | | | |
+| r16_baseline | 16 | 1e-4 | 1500 | | | |
+| r8 | 8 | 1e-4 | 1500 | | | |
+| r32 | 32 | 1e-4 | 1500 | | | |
+| lr5e-5 | 16 | 5e-5 | 1500 | | | |
 
 ---
 
