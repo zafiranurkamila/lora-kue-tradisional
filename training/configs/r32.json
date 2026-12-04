@@ -1,0 +1,8 @@
+{
+  "dasar": "r16_baseline.json",
+  "nama": "r32",
+  "catatan": "Eksperimen: rank lebih besar (kapasitas LoRA lebih tinggi, risiko overfit lebih besar).",
+  "args": {
+    "rank": 32
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "dasar": "r16_baseline.json",
+  "nama": "r8",
+  "catatan": "Eksperimen: rank lebih kecil (kapasitas LoRA lebih rendah, file lebih kecil).",
+  "args": {
+    "rank": 8
+  }
+}
