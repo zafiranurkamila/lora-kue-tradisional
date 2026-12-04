@@ -18,11 +18,11 @@ def muat_pipeline(lora=None, cpu_offload=False):
         raise SystemExit("GPU tidak terdeteksi. Jalankan dulu: python training/cek_gpu.py")
 
     dtype = torch.bfloat16
-    vae = AutoencoderKL.from_pretrained(VAE_FIX, torch_dtype=dtype)
+    vae = AutoencoderKL.from_pretrained(VAE_FIX, dtype=dtype)
     pipe = StableDiffusionXLPipeline.from_pretrained(
         MODEL_SDXL,
         vae=vae,
-        torch_dtype=dtype,
+        dtype=dtype,
         variant="fp16",          # unduh bobot fp16 (sekitar 7 GB), bukan fp32 (sekitar 13 GB)
         use_safetensors=True,
     )

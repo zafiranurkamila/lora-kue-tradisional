@@ -59,9 +59,11 @@ RTX seri 50 **wajib** memakai PyTorch build cu128. Versi biasa dari pip tidak me
 
 ```powershell
 python -m pip install --upgrade pip
-pip install torch torchvision --index-url https://download.pytorch.org/whl/cu128
+pip install torch==2.11.0 torchvision==0.26.0 --index-url https://download.pytorch.org/whl/cu128
 pip install -r requirements.txt
 ```
+
+Unduhan PyTorch sekitar 3 GB, jadi langkah ini cukup lama.
 
 ## Langkah 5: Cek lingkungan
 
@@ -77,7 +79,9 @@ Setelah semuanya OK, kunci versi library:
 pip freeze > training/versi_terpasang.txt
 ```
 
-Versi paket utama dari file itu nanti dipindahkan ke `requirements.txt`.
+Versi paket utama dari file itu sudah dipindahkan ke `requirements.txt`.
+
+**Hasil di PC Zafira (4 Des 2026):** semua `OK`. Python 3.12.10, torch 2.11.0+cu128, RTX 5060 Ti (compute capability 12.0, VRAM 15,9 GB, bf16 didukung).
 
 ## Langkah 6: Tes generate SDXL pertama
 
@@ -88,6 +92,19 @@ python training/tes_generate.py --prompt "a photo of klepon, on a banana leaf"
 Run pertama akan mengunduh model SDXL (kira-kira 7 GB), jadi butuh waktu. Gambar tersimpan di `outputs/tes/`, dan terminal mencetak waktu generate dan puncak VRAM. **Catat dua angka itu** untuk laporan.
 
 Kemungkinan besar klepon yang dihasilkan **salah bentuk**. Itu justru bukti awal bahwa SDXL polos belum mengenal kue ini.
+
+Sebelum menjalankan, **tutup game dan aplikasi berat lain** supaya VRAM tidak terbagi.
+
+**Hasil di PC Zafira (4 Des 2026):**
+
+| Hal | Hasil |
+|---|---|
+| Unduh model (pertama kali) | 6,94 GB, sekitar 15 menit (8,7 MB/s) |
+| Muat model (sudah tersimpan di cache) | beberapa detik |
+| Generate 1 gambar 1024 × 1024, 30 langkah | **13,2 detik** |
+| Puncak VRAM | **9,0 GB** dari 16 GB |
+
+Artinya SDXL berjalan tanpa CPU offload, dan masih ada sisa VRAM sekitar 7 GB untuk training LoRA.
 
 ## Langkah 7: Generate baseline (setelah prompt dari Celsyka siap)
 
@@ -109,6 +126,10 @@ Skrip yang sama dipakai lagi setelah training. Tambahkan `--lora` dan ganti `--n
 
 ## Catatan error
 
-| Langkah | Pesan error (salin utuh) | Penyebab | Solusi |
+| Langkah | Pesan error/peringatan (salin utuh) | Penyebab | Solusi |
 |---|---|---|---|
-| | | | |
+| 2 | `Found an existing package already installed... No available upgrade found.` | Python 3.12 ternyata sudah terpasang di PC | Tidak perlu instal ulang, langsung `py -3.12 -m venv .venv` |
+| 5, 6 | `W... flop_counter.py:29] triton not found; flop counting will not work for triton kernels` | Triton tidak tersedia resmi di Windows | Aman diabaikan, hanya peringatan; tidak dipakai di proyek ini |
+| 6 | `UserWarning: The local_dir_use_symlinks argument is deprecated and ignored in hf_hub_download` | Peringatan internal library `huggingface_hub` | Aman diabaikan |
+| 6 | `Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN...` | Unduh model tanpa login Hugging Face, kecepatan dibatasi | Opsional: buat token gratis di huggingface.co lalu `setx HF_TOKEN <token>`; tanpa token tetap berhasil, hanya lebih lambat |
+| 6 | `FutureWarning: torch_dtype is deprecated and will be removed in version 1.0.0. Please use dtype instead.` | diffusers 0.43 mengganti nama argumen `torch_dtype` menjadi `dtype` | `training/pipeline.py` diubah memakai `dtype=` |

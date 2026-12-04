@@ -1,11 +1,13 @@
-# PyTorch diinstal terpisah dengan CUDA 12.8 (cu128), lihat KONTRAK.md bagian 8.
-# Versi akan dikunci setelah instalasi di PC Zafira berhasil.
-diffusers
-transformers
-accelerate
-peft
-bitsandbytes
-datasets
-tensorboard
-gradio
+# Versi yang terbukti jalan di PC Zafira (Python 3.12.10, RTX 5060 Ti, 4 Des 2026).
+# PyTorch diinstal terpisah dengan CUDA 12.8 (lihat training/SETUP.md langkah 4):
+#   pip install torch==2.11.0 torchvision==0.26.0 --index-url https://download.pytorch.org/whl/cu128
+# Daftar lengkap semua paket ada di training/versi_terpasang.txt.
+diffusers==0.43.0
+transformers==5.26.0
+accelerate==1.16.0
+peft==0.22.0
+bitsandbytes==0.50.2
+datasets==5.2.0
+tensorboard==2.22.0
+gradio==6.33.0
 pillow
