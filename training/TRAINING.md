@@ -139,14 +139,27 @@ Upload ke Drive:
 - `kurva_loss.png`, `galeri.png`, `konfigurasi.json`, `ringkasan.json` dari tiap run
 - folder `outputs/eval_lora/` untuk Celsyka
 
-Tabel ringkas eksperimen (isi setelah semua run selesai):
+Salin hasil yang ringan ke `docs/hasil/<run>/` supaya bisa di-commit (file LoRA tetap lewat Drive):
 
-| Run | Rank | LR | Langkah | Waktu | Loss akhir (halus) | Catatan visual |
-|---|---|---|---|---|---|---|
-| r16_baseline | 16 | 1e-4 | 1500 | | | |
-| r8 | 8 | 1e-4 | 1500 | | | |
-| r32 | 32 | 1e-4 | 1500 | | | |
-| lr5e-5 | 16 | 5e-5 | 1500 | | | |
+```powershell
+python training/salin_hasil.py outputs/r16_baseline outputs/r8 outputs/r32 outputs/lr5e-5
+```
+
+Tabel ringkas eksperimen (angka dari `docs/hasil/<run>/hasil.json`; semua run di RTX 5060 Ti 16 GB, seed 42, 116 foto):
+
+| Run | Rank | LR | Langkah | Waktu | Puncak VRAM | File LoRA | Loss halus (awal → akhir) | Catatan visual |
+|---|---|---|---|---|---|---|---|---|
+| r16_baseline | 16 | 1e-4 | 1500 | 164,7 menit | 10,9 GB | 44,5 MB | 0,161 → 0,149 | Klepon dan serabi sudah benar sejak langkah 250. Perubahan besar di langkah 250–750, setelah itu kecil. Di langkah 1500 klepon mulai berbintik kasar dan muncul logo di pojok gambar kue lapis |
+| r8 | 8 | 1e-4 | 1500 | 165,2 menit | 11,0 GB | 22,3 MB | 0,158 → 0,147 | Hasil mirip r16. Serabi langkah 1250–1500 paling meyakinkan (putih bersarang, kuah di mangkuk). Klepon langkah 1500 jadi buram dan menggumpal. Tulisan mirip watermark muncul di dadar gulung langkah 500–1250 |
+| r32 | 32 | 1e-4 | 1500 | | | | | |
+| lr5e-5 | 16 | 5e-5 | 1500 | | | | | |
+
+Temuan sementara (r16 dan r8):
+- **Rank hampir tidak memengaruhi waktu dan VRAM.** Beban utama adalah UNet SDXL yang dibekukan (sekitar 2,6 miliar parameter), sedangkan parameter LoRA hanya puluhan juta. Yang berubah jelas adalah ukuran file: rank 8 setengah dari rank 16.
+- **Kurva loss r8 dan r16 hampir berimpit** (`docs/hasil/banding_rank.png`). Dengan seed yang sama, tiap langkah memakai timestep dan noise yang sama, jadi bentuk kurva ditentukan oleh timestep yang terambil, bukan oleh rank. Naiknya loss di langkah 1300–1500 juga terjadi di kedua run, jadi itu efek timestep, bukan tanda overfit. Karena itu pemilihan checkpoint memakai galeri dan evaluasi, bukan loss.
+- **Checkpoint 1000–1250 kandidat terbaik.** Di langkah 1500 beberapa kue (terutama klepon) mulai menurun kualitasnya. Keputusan akhir menunggu r32, lr5e-5, dan CLIP score.
+- **Tulisan dan logo palsu** kadang muncul di pojok gambar. Foto dataset dadar gulung dan kue lapis sudah dicek (bagian bawah tiap foto diperbesar) dan tidak ada watermark yang terlihat, jadi kemungkinan besar ini kecenderungan SDXL sendiri untuk gaya "foto makanan dari internet". Untuk evaluasi dan demo dipakai negative prompt `text, watermark, logo`.
+- Dataset kue lapis mencampur kue lapis kukus dan lapis legit (dipanggang), dan `kue_lapis_04` sama persis dengan `kue_lapis_10`. Ini menjelaskan kenapa hasil kue lapis paling bervariasi.
 
 ---
 
@@ -154,6 +167,7 @@ Tabel ringkas eksperimen (isi setelah semua run selesai):
 
 | Langkah | Pesan error (salin utuh) | Penyebab | Solusi |
 |---|---|---|---|
+| 3 | `ValueError: Found metadata files with different extensions: ['.csv', '.jsonl']` | Zip dataset membawa `metadata.csv` (file bantu edit caption) ke `train/`. Loader imagefolder Hugging Face hanya menerima satu jenis file metadata | `metadata.csv` dipindah keluar dari `train/` dan `holdout/`. `zip_dataset.py` tidak lagi memasukkan CSV, dan `latih.py` sekarang berhenti dengan pesan jelas kalau masih ada (PR `fix/sumber-serabi`) |
 | 1 | `OSError: madebyollin/sdxl-vae-fp16-fix does not appear to have a file named diffusion_pytorch_model.fp16.bin.` | Skrip resmi memakai `--variant fp16` untuk semua model, termasuk VAE. Repo VAE fp16-fix tidak punya file varian fp16 | `pretrained_vae_model_name_or_path` dihapus dari config. Training memakai VAE bawaan SDXL dalam float32 (skrip otomatis memakai fp32 untuk VAE bawaan, jadi tidak ada risiko NaN). VAE tidak ikut dilatih, jadi generate tetap boleh memakai VAE fp16-fix |
 
 Kemungkinan masalah yang sudah diantisipasi:
