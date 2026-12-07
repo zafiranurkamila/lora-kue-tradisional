@@ -53,6 +53,8 @@ python scripts/analisis_data.py         # grafik & grid untuk laporan -> data/ku
 python scripts/zip_dataset.py           # kue_v1.zip, upload ke Drive kelompok
 ```
 
+`metadata.csv` hanya alat bantu untuk mengedit caption dan tidak ikut masuk zip. Kalau satu folder berisi `metadata.csv` dan `metadata.jsonl` sekaligus, loader imagefolder Hugging Face gagal (`Found metadata files with different extensions`). Kalau masih punya zip lama yang berisi `metadata.csv`, pindahkan dulu file itu keluar dari `train/` dan `holdout/` sebelum training.
+
 ## Kriteria seleksi foto
 
 Dibuang kalau: buram, ada watermark/logo/tulisan, kolase, kuenya kecil atau terpotong, duplikat, salah label (bukan kue yang dimaksud), atau sisi terpendek di bawah 512 px.
@@ -64,9 +66,11 @@ Dari 166 foto hasil seleksi awal, 35 dibuang setelah dicek ulang (16 karena wate
 | File | Sumber | Lisensi |
 |---|---|---|
 | `dadar_gulung_*`, `klepon_*`, `kue_lapis_*`, `serabi_01`–`serabi_41` | Kaggle, dataset "Kue Indonesia" — https://www.kaggle.com/datasets/ilhamfp31/kue-indonesia | Tidak dicantumkan di Kaggle; foto dikumpulkan pembuat dataset dari pencarian gambar Bing, hak cipta tetap milik pemilik asli|
-| `serabi_42.jpg` (asli: `01kh81d2jhh4h6kcxemy1vzf3f.jpeg.webp`) | Tidak_tercatat| tidak diketahui |
-| `serabi_43.jpg` (asli: `Resep-Serabi-Banjar-Lembut-dan-Bersarang-Dengan-Kuah-Gula-Merah-yang-Kental.jpg`) | Tidak_tercatat | tidak diketahui |
-| `serabi_44.jpg` (asli: `Serabi.jpeg`) | Tidak_tercatat | tidak diketahui |
+| `serabi_42.jpg` (asli: `01kh81d2jhh4h6kcxemy1vzf3f.jpeg.webp`) | Traveloka Explore, "Sejarah Serabi: Jajanan Tradisional Nusantara yang Bertahan Lintas Generasi" (12 Feb 2026) — https://www.traveloka.com/id-id/explore/destination/sejarah-serabi-jajanan-tradisional-trp/1005610 | Tidak dicantumkan; hak cipta milik Traveloka |
+| `serabi_43.jpg` (asli: `Resep-Serabi-Banjar-Lembut-dan-Bersarang-Dengan-Kuah-Gula-Merah-yang-Kental.jpg`) | Blog TokoWahab, "Resep Serabi Banjar Lembut dan Bersarang Dengan Kuah Gula Merah Kental" (11 Nov 2025) — https://blog.tokowahab.com/resep-serabi-banjar-lembut-dan-bersarang-dengan-kuah-gula-merah-kental/ | Tidak dicantumkan; hak cipta milik TokoWahab |
+| `serabi_44.jpg` (asli: `Serabi.jpeg`) | detikFood, "Resep Serabi Tepung Terigu yang Empuk Legit untuk Camilan" — https://food.detik.com/kue/d-5636787/resep-serabi-tepung-terigu-yang-empuk-legit-untuk-camilan | Foto stok iStock (kredit di artikel: "Foto: iStock") |
+
+Sumber `serabi_42`–`serabi_44` dilacak ulang dengan pencarian balik gambar (Google Lens) dan pencocokan nama file asli, lalu dicek bahwa fotonya sama.
 
 Pasangan nama file asli ↔ nama baru untuk foto Kaggle ada di `data/kue_v1/resolusi_asli.csv`.
 
