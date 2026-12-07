@@ -121,6 +121,12 @@ def main():
     data = Path(cfg["data"])
     if not (data / "metadata.jsonl").exists():
         raise SystemExit(f"{data / 'metadata.jsonl'} tidak ditemukan. Ekstrak dataset dulu (lihat data/README.md).")
+    lain = sorted(f.name for f in data.glob("metadata.*") if f.suffix != ".jsonl")
+    if lain:
+        raise SystemExit(
+            f"Di {data} ada {', '.join(lain)} selain metadata.jsonl. Loader Hugging Face menolak lebih dari "
+            f"satu jenis file metadata, jadi pindahkan file itu keluar dari {data} dulu."
+        )
 
     out = Path("outputs") / cfg["nama"]
     args = {**cfg["args"], "train_data_dir": data.as_posix(), "output_dir": out.as_posix()}

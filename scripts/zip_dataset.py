@@ -21,7 +21,9 @@ def main():
     with zipfile.ZipFile(args.out, "w", zipfile.ZIP_DEFLATED) as z:
         for sub in ("train", "holdout"):
             for f in sorted((root / sub).iterdir()):
-                if f.suffix.lower() in {".jpg", ".jsonl", ".csv"}:
+                # metadata.csv tidak ikut: imagefolder Hugging Face menolak folder yang
+                # berisi metadata.csv dan metadata.jsonl sekaligus.
+                if f.suffix.lower() in {".jpg", ".jsonl"}:
                     z.write(f, arcname=f"{sub}/{f.name}")
                     n += 1
     print(f"{n} file -> {args.out}")
