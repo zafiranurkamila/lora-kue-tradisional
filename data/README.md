@@ -4,15 +4,38 @@ Dataset tidak di-commit ke Git. Unduh `kue_vN.zip` dari folder Google Drive kelo
 
 Format dan aturan penamaan ada di `KONTRAK.md` bagian 4.
 
+## Ringkasan kue_v1
+
+| Kue | Train | Holdout | Total |
+|---|---|---|---|
+| Dadar gulung | 30 | 4 | 34 |
+| Klepon | 29 | 4 | 33 |
+| Kue lapis | 32 | 4 | 36 |
+| Serabi | 25 | 4 | 29 |
+| **Total** | **116** | **16** | **132** |
+
+- Semua foto di-crop persegi dari tengah dan di-resize ke 1024 × 1024 JPG (kualitas 95).
+- Foto asli dengan sisi terpendek di bawah 512 px tidak dipakai.
+- Holdout dipilih acak 4 foto per kue (`scripts/pisah_holdout.py`, seed 42).
+- Caption bahasa Inggris, diawali `a photo of <kue>`, ditulis per foto sesuai isinya (warna, jumlah, isian, alas, sudut) dan dicek manual.
+
+### Catatan kelas
+
+- **Kue lapis** mencakup tiga jenis: kue lapis kukus (bergaris warna-warni, kenyal), lapis legit (dipanggang, lapisan tipis cokelat), dan lapis Surabaya (bolu kuning dan cokelat). Ketiganya dibedakan lewat caption: `steamed layer cake`, `baked thousand-layer cake`, dan `sponge layer cake`.
+- **Dadar gulung** juga memuat beberapa variasi warna dan bentuk (ungu, pink, cokelat, motif polkadot, bentuk mawar). Variasi ini disebutkan di caption.
+- Holdout dadar gulung berisi `dadar_gulung_18` dan `dadar_gulung_20` yang berbentuk mawar, bukan gulungan biasa.
+
 ## Struktur
 
 ```
 data/
-├── README.md       ← satu-satunya file di data/ yang masuk Git
-├── raw/            ← foto mentah per kue (raw/klepon/, raw/serabi/, ...)
+├── README.md            ← satu-satunya file di data/ yang masuk Git
+├── raw/                 ← foto mentah per kue (raw/klepon/, raw/serabi/, ...)
+├── raw_tambahan/        ← foto tambahan yang diproses setelah raw/
 └── kue_v1/
-    ├── train/      ← foto 1024x1024 + metadata.jsonl + metadata.csv
-    ├── holdout/    ← 3–5 foto per kue, TIDAK ikut training
+    ├── train/           ← 116 foto + metadata.jsonl + metadata.csv
+    ├── holdout/         ← 16 foto + metadata.jsonl + metadata.csv, TIDAK ikut training
+    ├── laporan/         ← grafik jumlah per kelas, grid contoh, ringkasan.csv
     └── resolusi_asli.csv
 ```
 
@@ -32,13 +55,19 @@ python scripts/zip_dataset.py           # kue_v1.zip, upload ke Drive kelompok
 
 ## Kriteria seleksi foto
 
-Dibuang kalau: buram, ada watermark atau tulisan, kuenya kecil di pojok, duplikat,
-atau sisi terpendek di bawah 512 px.
+Dibuang kalau: buram, ada watermark/logo/tulisan, kolase, kuenya kecil atau terpotong, duplikat, salah label (bukan kue yang dimaksud), atau sisi terpendek di bawah 512 px.
+
+Dari 166 foto hasil seleksi awal, 35 dibuang setelah dicek ulang (16 karena watermark/tulisan/kolase, 13 duplikat, 6 bukan kue yang dimaksud), lalu ditambah 3 foto serabi dari sumber lain.
 
 ## Sumber foto
 
-Pasangan file asli ↔ nama baru ada di `data/kue_v1/resolusi_asli.csv`.
-
 | File | Sumber | Lisensi |
 |---|---|---|
-| | | |
+| `dadar_gulung_*`, `klepon_*`, `kue_lapis_*`, `serabi_01`–`serabi_41` | Kaggle, dataset "Kue Indonesia" — https://www.kaggle.com/datasets/ilhamfp31/kue-indonesia | Tidak dicantumkan di Kaggle; foto dikumpulkan pembuat dataset dari pencarian gambar Bing, hak cipta tetap milik pemilik asli|
+| `serabi_42.jpg` (asli: `01kh81d2jhh4h6kcxemy1vzf3f.jpeg.webp`) | Tidak_tercatat| tidak diketahui |
+| `serabi_43.jpg` (asli: `Resep-Serabi-Banjar-Lembut-dan-Bersarang-Dengan-Kuah-Gula-Merah-yang-Kental.jpg`) | Tidak_tercatat | tidak diketahui |
+| `serabi_44.jpg` (asli: `Serabi.jpeg`) | Tidak_tercatat | tidak diketahui |
+
+Pasangan nama file asli ↔ nama baru untuk foto Kaggle ada di `data/kue_v1/resolusi_asli.csv`.
+
+Dataset ini dipakai hanya untuk keperluan tugas kuliah (CAK4KBB3 2026-1) dan tidak didistribusikan ulang.
