@@ -1,0 +1,12 @@
+{
+  "run": "r32",
+  "nama": "r32",
+  "mulai": "2026-12-07 22:44",
+  "durasi_menit": 163.4,
+  "puncak_vram_gb": 11.1,
+  "berhasil": true,
+  "lanjutan": false,
+  "ukuran_lora_mb": 88.8,
+  "loss_awal_halus": 0.1612,
+  "loss_akhir_halus": 0.1485
+}

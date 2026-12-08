@@ -1,0 +1,26 @@
+{
+  "nama": "lr5e-5",
+  "catatan": "Eksperimen: learning rate setengah dari baseline (belajar lebih pelan, lebih stabil).",
+  "data": "data/kue_v1/train",
+  "args": {
+    "pretrained_model_name_or_path": "stabilityai/stable-diffusion-xl-base-1.0",
+    "variant": "fp16",
+    "caption_column": "text",
+    "resolution": 1024,
+    "random_flip": true,
+    "train_batch_size": 1,
+    "gradient_accumulation_steps": 4,
+    "gradient_checkpointing": true,
+    "use_8bit_adam": true,
+    "mixed_precision": "bf16",
+    "rank": 16,
+    "learning_rate": 5e-05,
+    "lr_scheduler": "constant",
+    "lr_warmup_steps": 0,
+    "max_train_steps": 1500,
+    "checkpointing_steps": 250,
+    "seed": 42,
+    "dataloader_num_workers": 0,
+    "report_to": "tensorboard"
+  }
+}
