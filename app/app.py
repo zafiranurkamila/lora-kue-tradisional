@@ -115,7 +115,9 @@ def kartu_info(full_prompt, seed, steps, guidance):
         '<div class="kartu-info">'
         '<div class="judul-kecil">Prompt yang dipakai</div>'
         f'<code>{html.escape(full_prompt)}</code>'
-        f'<div class="meta">Seed {seed} &nbsp;&middot;&nbsp; {int(steps)} langkah &nbsp;&middot;&nbsp; guidance {guidance}</div>'
+        '<div class="meta">'
+        f'<span>Seed {seed}</span><span>{int(steps)} langkah</span><span>Guidance {guidance}</span>'
+        '</div>'
         '</div>'
     )
 
@@ -138,7 +140,8 @@ CSS = """
 .kartu-info .judul-kecil { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.04em;
                            color: var(--body-text-color-subdued); margin-bottom: 6px; font-weight: 600; }
 .kartu-info code { white-space: pre-wrap; font-size: 0.92rem; color: var(--body-text-color); background: none; }
-.kartu-info .meta { margin-top: 8px; font-size: 0.85rem; color: var(--body-text-color-subdued); }
+.kartu-info .meta { margin-top: 8px; font-size: 0.85rem; color: var(--body-text-color-subdued);
+                     display: flex; gap: 16px; flex-wrap: wrap; }
 #kaki { text-align: center; color: var(--body-text-color-subdued); font-size: 0.85rem; padding: 8px 0 20px; }
 """
 
@@ -157,8 +160,23 @@ def buat_ui():
             + "</span></div>"
         )
 
+        # Hasil: dua gambar berdampingan di atas
+        with gr.Row(equal_height=True):
+            with gr.Column(min_width=260):
+                gr.HTML('<div class="label-gambar dasar">SDXL tanpa LoRA</div>')
+                out_dasar = gr.Image(type="pil", show_label=False, height=480)
+            with gr.Column(min_width=260):
+                gr.HTML('<div class="label-gambar lora">SDXL dengan LoRA kue</div>')
+                out_lora = gr.Image(type="pil", show_label=False, height=480)
+        info = gr.HTML(
+            '<div class="kartu-info"><div class="judul-kecil">Cara pakai</div>'
+            "Pilih kue, atur suasana foto kalau perlu, lalu tekan Buat gambar<br>"
+            "Kedua gambar memakai prompt dan seed yang sama, jadi perbedaannya murni karena LoRA</div>"
+        )
+
+        # Pengaturan di bawah gambar
         with gr.Row(equal_height=False):
-            with gr.Column(scale=4, elem_classes="panel"):
+            with gr.Column(scale=1, min_width=300, elem_classes="panel"):
                 gr.HTML('<div class="judul-bagian">1. Pilih kue</div>')
                 jenis = gr.Radio(JENIS_KUE, value=JENIS_KUE[0], show_label=False)
 
@@ -175,6 +193,10 @@ def buat_ui():
                     info="Disarankan tetap menyala, tanpa ini LoRA sering gagal mengenali kue",
                 )
 
+            with gr.Column(scale=1, min_width=300, elem_classes="panel"):
+                gr.HTML('<div class="judul-bagian">3. Buat gambar</div>')
+                tombol = gr.Button("Buat gambar", variant="primary", elem_id="tombol-buat")
+
                 with gr.Accordion("Pengaturan lanjutan", open=False):
                     negative = gr.Textbox(
                         label="Hindari (negative prompt)",
@@ -186,33 +208,16 @@ def buat_ui():
                         seed = gr.Number(value=42, precision=0, label="Seed")
                         acak = gr.Checkbox(value=False, label="Seed acak")
 
-                tombol = gr.Button("Buat gambar", variant="primary", elem_id="tombol-buat")
-
-            with gr.Column(scale=7, elem_classes="panel"):
-                with gr.Row():
-                    with gr.Column():
-                        gr.HTML('<div class="label-gambar dasar">SDXL tanpa LoRA</div>')
-                        out_dasar = gr.Image(type="pil", show_label=False, height=440)
-                    with gr.Column():
-                        gr.HTML('<div class="label-gambar lora">SDXL dengan LoRA kue</div>')
-                        out_lora = gr.Image(type="pil", show_label=False, height=440)
-                info = gr.HTML(
-                    '<div class="kartu-info"><div class="judul-kecil">Cara pakai</div>'
-                    "Pilih kue, atur suasana foto kalau perlu, lalu tekan Buat gambar<br>"
-                    "Kedua gambar memakai prompt dan seed yang sama, jadi perbedaannya murni karena LoRA</div>"
+                gr.Examples(
+                    [["klepon", "on a banana leaf, top view"],
+                     ["serabi", "with palm sugar sauce in a small bowl"],
+                     ["dadar gulung", "on a white plate, close-up"],
+                     ["kue lapis", "slices on a plate, side view"]],
+                    inputs=[jenis, prompt],
+                    label="Coba contoh",
                 )
 
-        gr.Examples(
-            [["klepon", "on a banana leaf, top view"],
-             ["serabi", "with palm sugar sauce in a small bowl"],
-             ["dadar gulung", "on a white plate, close-up"],
-             ["kue lapis", "slices on a plate, side view"]],
-            inputs=[jenis, prompt],
-            label="Contoh",
-        )
-
-        gr.HTML('<div id="kaki">Proyek 2 Generative AI CAK4KBB3 &nbsp;&middot;&nbsp; '
-                "Stable Diffusion XL dengan LoRA</div>")
+        gr.HTML('<div id="kaki">Proyek 2 Generative AI CAK4KBB3<br>Stable Diffusion XL dengan LoRA</div>')
 
         tombol.click(
             jalankan,
@@ -240,7 +245,8 @@ def main():
         print("Memuat SDXL + LoRA...")
         PIPE = siapkan_pipeline(ARGS.lora, ARGS.cpu_offload)
 
-    buat_ui().queue(max_size=8).launch(server_port=ARGS.port, share=ARGS.share, theme=TEMA, css=CSS)
+    buat_ui().queue(max_size=8).launch(server_port=ARGS.port, share=ARGS.share, theme=TEMA, css=CSS,
+                                            footer_links=[])
 
 
 if __name__ == "__main__":
