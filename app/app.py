@@ -29,7 +29,8 @@ from PIL import Image, ImageDraw
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-JENIS_KUE = ["klepon", "serabi", "dadar gulung", "kue lapis", "onde onde"]
+# Hanya kue yang ada di dataset training (data/kue_v1).
+JENIS_KUE = ["klepon", "serabi", "dadar gulung", "kue lapis"]
 MAX_SEED = 2**32 - 1
 
 PIPE = None
