@@ -1,0 +1,81 @@
+kandidat,kue,prompt_no,seed,prompt,clip_score
+sdxl_polos,klepon,1,42,"a photo of klepon on a banana leaf, top view",23.36
+sdxl_polos,klepon,1,123,"a photo of klepon on a banana leaf, top view",22.71
+sdxl_polos,klepon,2,42,a close-up photo of klepon on a white plate,19.87
+sdxl_polos,klepon,2,123,a close-up photo of klepon on a white plate,21.47
+sdxl_polos,serabi,1,42,a photo of serabi with palm sugar sauce in a small bowl,25.59
+sdxl_polos,serabi,1,123,a photo of serabi with palm sugar sauce in a small bowl,29.23
+sdxl_polos,serabi,2,42,"a photo of serabi on a banana leaf, top view",29.84
+sdxl_polos,serabi,2,123,"a photo of serabi on a banana leaf, top view",26.73
+sdxl_polos,dadar gulung,1,42,a photo of dadar gulung on a white plate,30.14
+sdxl_polos,dadar gulung,1,123,a photo of dadar gulung on a white plate,28.48
+sdxl_polos,dadar gulung,2,42,"a photo of dadar gulung, one cut in half showing the coconut filling",28.01
+sdxl_polos,dadar gulung,2,123,"a photo of dadar gulung, one cut in half showing the coconut filling",28.08
+sdxl_polos,kue lapis,1,42,"a photo of kue lapis, steamed layer cake slices on a plate",29.06
+sdxl_polos,kue lapis,1,123,"a photo of kue lapis, steamed layer cake slices on a plate",25.1
+sdxl_polos,kue lapis,2,42,"a photo of kue lapis on a banana leaf, side view",35.06
+sdxl_polos,kue lapis,2,123,"a photo of kue lapis on a banana leaf, side view",31.22
+r16_1250,klepon,1,42,"a photo of klepon on a banana leaf, top view",27.48
+r16_1250,klepon,1,123,"a photo of klepon on a banana leaf, top view",27.32
+r16_1250,klepon,2,42,a close-up photo of klepon on a white plate,25.33
+r16_1250,klepon,2,123,a close-up photo of klepon on a white plate,25.66
+r16_1250,serabi,1,42,a photo of serabi with palm sugar sauce in a small bowl,29.13
+r16_1250,serabi,1,123,a photo of serabi with palm sugar sauce in a small bowl,29.7
+r16_1250,serabi,2,42,"a photo of serabi on a banana leaf, top view",24.47
+r16_1250,serabi,2,123,"a photo of serabi on a banana leaf, top view",27.27
+r16_1250,dadar gulung,1,42,a photo of dadar gulung on a white plate,27.27
+r16_1250,dadar gulung,1,123,a photo of dadar gulung on a white plate,29.1
+r16_1250,dadar gulung,2,42,"a photo of dadar gulung, one cut in half showing the coconut filling",28.92
+r16_1250,dadar gulung,2,123,"a photo of dadar gulung, one cut in half showing the coconut filling",26.4
+r16_1250,kue lapis,1,42,"a photo of kue lapis, steamed layer cake slices on a plate",26.47
+r16_1250,kue lapis,1,123,"a photo of kue lapis, steamed layer cake slices on a plate",27.78
+r16_1250,kue lapis,2,42,"a photo of kue lapis on a banana leaf, side view",31.48
+r16_1250,kue lapis,2,123,"a photo of kue lapis on a banana leaf, side view",29.25
+r8_1250,klepon,1,42,"a photo of klepon on a banana leaf, top view",28.58
+r8_1250,klepon,1,123,"a photo of klepon on a banana leaf, top view",25.55
+r8_1250,klepon,2,42,a close-up photo of klepon on a white plate,23.56
+r8_1250,klepon,2,123,a close-up photo of klepon on a white plate,25.52
+r8_1250,serabi,1,42,a photo of serabi with palm sugar sauce in a small bowl,26.05
+r8_1250,serabi,1,123,a photo of serabi with palm sugar sauce in a small bowl,30.81
+r8_1250,serabi,2,42,"a photo of serabi on a banana leaf, top view",32.37
+r8_1250,serabi,2,123,"a photo of serabi on a banana leaf, top view",28.92
+r8_1250,dadar gulung,1,42,a photo of dadar gulung on a white plate,28.47
+r8_1250,dadar gulung,1,123,a photo of dadar gulung on a white plate,28.2
+r8_1250,dadar gulung,2,42,"a photo of dadar gulung, one cut in half showing the coconut filling",27.71
+r8_1250,dadar gulung,2,123,"a photo of dadar gulung, one cut in half showing the coconut filling",29.95
+r8_1250,kue lapis,1,42,"a photo of kue lapis, steamed layer cake slices on a plate",22.73
+r8_1250,kue lapis,1,123,"a photo of kue lapis, steamed layer cake slices on a plate",29.54
+r8_1250,kue lapis,2,42,"a photo of kue lapis on a banana leaf, side view",29.12
+r8_1250,kue lapis,2,123,"a photo of kue lapis on a banana leaf, side view",28.2
+r32_akhir,klepon,1,42,"a photo of klepon on a banana leaf, top view",25.74
+r32_akhir,klepon,1,123,"a photo of klepon on a banana leaf, top view",24.46
+r32_akhir,klepon,2,42,a close-up photo of klepon on a white plate,24.63
+r32_akhir,klepon,2,123,a close-up photo of klepon on a white plate,24.95
+r32_akhir,serabi,1,42,a photo of serabi with palm sugar sauce in a small bowl,29.03
+r32_akhir,serabi,1,123,a photo of serabi with palm sugar sauce in a small bowl,28.58
+r32_akhir,serabi,2,42,"a photo of serabi on a banana leaf, top view",28.17
+r32_akhir,serabi,2,123,"a photo of serabi on a banana leaf, top view",23.7
+r32_akhir,dadar gulung,1,42,a photo of dadar gulung on a white plate,27.07
+r32_akhir,dadar gulung,1,123,a photo of dadar gulung on a white plate,24.28
+r32_akhir,dadar gulung,2,42,"a photo of dadar gulung, one cut in half showing the coconut filling",22.1
+r32_akhir,dadar gulung,2,123,"a photo of dadar gulung, one cut in half showing the coconut filling",25.63
+r32_akhir,kue lapis,1,42,"a photo of kue lapis, steamed layer cake slices on a plate",24.99
+r32_akhir,kue lapis,1,123,"a photo of kue lapis, steamed layer cake slices on a plate",26.89
+r32_akhir,kue lapis,2,42,"a photo of kue lapis on a banana leaf, side view",31.27
+r32_akhir,kue lapis,2,123,"a photo of kue lapis on a banana leaf, side view",30.51
+lr5e-5_akhir,klepon,1,42,"a photo of klepon on a banana leaf, top view",28.48
+lr5e-5_akhir,klepon,1,123,"a photo of klepon on a banana leaf, top view",28.01
+lr5e-5_akhir,klepon,2,42,a close-up photo of klepon on a white plate,24.18
+lr5e-5_akhir,klepon,2,123,a close-up photo of klepon on a white plate,24.67
+lr5e-5_akhir,serabi,1,42,a photo of serabi with palm sugar sauce in a small bowl,28.34
+lr5e-5_akhir,serabi,1,123,a photo of serabi with palm sugar sauce in a small bowl,26.77
+lr5e-5_akhir,serabi,2,42,"a photo of serabi on a banana leaf, top view",30.24
+lr5e-5_akhir,serabi,2,123,"a photo of serabi on a banana leaf, top view",29.78
+lr5e-5_akhir,dadar gulung,1,42,a photo of dadar gulung on a white plate,28.84
+lr5e-5_akhir,dadar gulung,1,123,a photo of dadar gulung on a white plate,29.13
+lr5e-5_akhir,dadar gulung,2,42,"a photo of dadar gulung, one cut in half showing the coconut filling",26.23
+lr5e-5_akhir,dadar gulung,2,123,"a photo of dadar gulung, one cut in half showing the coconut filling",30.23
+lr5e-5_akhir,kue lapis,1,42,"a photo of kue lapis, steamed layer cake slices on a plate",29.18
+lr5e-5_akhir,kue lapis,1,123,"a photo of kue lapis, steamed layer cake slices on a plate",27.42
+lr5e-5_akhir,kue lapis,2,42,"a photo of kue lapis on a banana leaf, side view",29.84
+lr5e-5_akhir,kue lapis,2,123,"a photo of kue lapis on a banana leaf, side view",26.22

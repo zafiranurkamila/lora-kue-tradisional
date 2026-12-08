@@ -1,0 +1,24 @@
+{
+  "seeds": [42, 123],
+  "steps": 30,
+  "guidance": 7.0,
+  "negative_prompt": "text, watermark, logo, blurry, low quality",
+  "kue": {
+    "klepon": [
+      "a photo of klepon on a banana leaf, top view",
+      "a close-up photo of klepon on a white plate"
+    ],
+    "serabi": [
+      "a photo of serabi with palm sugar sauce in a small bowl",
+      "a photo of serabi on a banana leaf, top view"
+    ],
+    "dadar gulung": [
+      "a photo of dadar gulung on a white plate",
+      "a photo of dadar gulung, one cut in half showing the coconut filling"
+    ],
+    "kue lapis": [
+      "a photo of kue lapis, steamed layer cake slices on a plate",
+      "a photo of kue lapis on a banana leaf, side view"
+    ]
+  }
+}

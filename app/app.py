@@ -6,8 +6,8 @@ Pemakaian:
     python app/app.py --dummy
 
     # Beneran (di PC Zafira):
-    python app/app.py --lora outputs/lora_kue_v1
-    python app/app.py --lora outputs/lora_kue_v1/pytorch_lora_weights.safetensors --share
+    python app/app.py --lora outputs/r8/checkpoint-1250        # model final
+    python app/app.py --lora outputs/r8/checkpoint-1250 --share
 
 Catatan:
 - Pipeline dimuat SEKALI lewat muat_pipeline() dari training/pipeline.py.
@@ -18,6 +18,7 @@ Catatan:
   buat_gambar), jadi VAE fp16-fix, dtype, dan seed sama dengan generate evaluasi.
 """
 import argparse
+import html
 import random
 import sys
 from pathlib import Path
@@ -70,77 +71,155 @@ def gambar_dummy(teks: str, seed: int, warna: str) -> Image.Image:
 
 
 # ---------------------------------------------------------------- handler
-def susun_prompt(jenis_kue: str, prompt: str) -> str:
-    """Pastikan prompt diawali 'a photo of <kue>' sesuai format caption training."""
+# Deskripsi singkat per kue, diambil dari pola caption training. Tanpa deskripsi, LoRA sering
+# gagal (misalnya "a photo of serabi on a banana leaf" menghasilkan daun kosong), karena model
+# lebih mengaitkan tampilan kue dengan deskripsinya daripada dengan namanya.
+# Lihat docs/hasil/banding_kandidat/README.md.
+DESKRIPSI_KUE = {
+    "klepon": "green glutinous rice balls coated with grated coconut",
+    "serabi": "round white rice flour pancakes with holey surface",
+    "dadar gulung": "green pandan crepe rolls with sweet coconut filling",
+    "kue lapis": "layered steamed cake slices",
+}
+
+
+def susun_prompt(jenis_kue: str, prompt: str, pakai_deskripsi: bool = True) -> str:
+    """Susun prompt dengan pola caption training: 'a photo of <kue>, <deskripsi>, <prompt tambahan>'."""
     prompt = (prompt or "").strip()
     awalan = f"a photo of {jenis_kue}"
     if prompt.lower().startswith(awalan):
         return prompt
-    return f"{awalan}, {prompt}" if prompt else awalan
+    deskripsi = DESKRIPSI_KUE.get(jenis_kue) if pakai_deskripsi else None
+    return ", ".join(bagian for bagian in (awalan, deskripsi, prompt) if bagian)
 
 
-def jalankan(prompt, jenis_kue, negative, steps, guidance, seed, acak_seed):
+def jalankan(prompt, jenis_kue, pakai_deskripsi, negative, steps, guidance, seed, acak_seed):
     if acak_seed or seed is None or seed < 0:
         seed = random.randint(0, MAX_SEED)
     seed = int(seed)
-    full_prompt = susun_prompt(jenis_kue, prompt)
+    full_prompt = susun_prompt(jenis_kue, prompt, pakai_deskripsi)
 
     if ARGS.dummy:
         info = f"{full_prompt}\nsteps={steps} cfg={guidance} seed={seed}"
-        dasar = gambar_dummy("MODEL DASAR\n" + info, seed, "#555555")
-        lora = gambar_dummy("DENGAN LoRA\n" + info, seed, "#2E7D32")
+        dasar = gambar_dummy("SDXL TANPA LoRA\n" + info, seed, "#555555")
+        lora = gambar_dummy("SDXL DENGAN LoRA\n" + info, seed, "#2E7D32")
     else:
         dasar = generate(PIPE, full_prompt, negative, steps, guidance, seed, False, ARGS.size)
         lora = generate(PIPE, full_prompt, negative, steps, guidance, seed, True, ARGS.size)
 
-    return dasar, lora, seed, f"Prompt dipakai: `{full_prompt}`  |  seed: `{seed}`"
+    return dasar, lora, seed, kartu_info(full_prompt, seed, steps, guidance)
+
+
+def kartu_info(full_prompt, seed, steps, guidance):
+    return (
+        '<div class="kartu-info">'
+        '<div class="judul-kecil">Prompt yang dipakai</div>'
+        f'<code>{html.escape(full_prompt)}</code>'
+        f'<div class="meta">Seed {seed} &nbsp;&middot;&nbsp; {int(steps)} langkah &nbsp;&middot;&nbsp; guidance {guidance}</div>'
+        '</div>'
+    )
 
 
 # ---------------------------------------------------------------- UI
+CSS = """
+.gradio-container { max-width: 1180px !important; margin: 0 auto !important; }
+#kepala { text-align: center; padding: 28px 16px 8px; }
+#kepala h1 { font-size: 2.1rem; margin: 0 0 6px; color: var(--body-text-color); }
+#kepala p { margin: 0; color: var(--body-text-color-subdued); font-size: 1.02rem; }
+#kepala .lencana { display: inline-block; margin-top: 12px; padding: 4px 12px; border-radius: 999px;
+                   background: var(--color-accent-soft); color: var(--color-accent); font-size: 0.85rem; font-weight: 600; }
+.panel { border-radius: 16px !important; }
+.judul-bagian { font-weight: 700; color: var(--body-text-color); font-size: 1.05rem; margin-bottom: 2px; }
+#tombol-buat { font-size: 1.05rem; padding: 12px 0; border-radius: 12px; }
+.label-gambar { text-align: center; font-weight: 700; margin: 0 0 6px; }
+.label-gambar.dasar { color: var(--body-text-color-subdued); }
+.label-gambar.lora { color: var(--color-accent); }
+.kartu-info { color: var(--body-text-color); background: var(--block-background-fill); border: 1px solid var(--border-color-primary); border-radius: 12px; padding: 12px 16px; }
+.kartu-info .judul-kecil { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.04em;
+                           color: var(--body-text-color-subdued); margin-bottom: 6px; font-weight: 600; }
+.kartu-info code { white-space: pre-wrap; font-size: 0.92rem; color: var(--body-text-color); background: none; }
+.kartu-info .meta { margin-top: 8px; font-size: 0.85rem; color: var(--body-text-color-subdued); }
+#kaki { text-align: center; color: var(--body-text-color-subdued); font-size: 0.85rem; padding: 8px 0 20px; }
+"""
+
+TEMA = gr.themes.Soft(primary_hue="green", secondary_hue="emerald", neutral_hue="stone",
+                      radius_size="lg")
+
+
 def buat_ui():
-    with gr.Blocks(title="Kue Tradisional: SDXL vs SDXL + LoRA") as demo:
-        gr.Markdown(
-            "# Kue Tradisional Indonesia — SDXL vs SDXL + LoRA\n"
-            "Kedua gambar dibuat dengan prompt dan seed yang sama, jadi bedanya murni dari LoRA."
-            + ("\n\n**Mode dummy**: model tidak dimuat." if ARGS.dummy else "")
+    with gr.Blocks(title="Kue Tradisional Indonesia dengan LoRA") as demo:
+        gr.HTML(
+            '<div id="kepala">'
+            "<h1>Kue Tradisional Indonesia</h1>"
+            "<p>Bandingkan gambar dari SDXL biasa dengan SDXL yang sudah dilatih LoRA kue tradisional</p>"
+            '<span class="lencana">'
+            + ("Mode dummy, model tidak dimuat" if ARGS.dummy else "LoRA rank 8, langkah 1250")
+            + "</span></div>"
         )
-        with gr.Row():
-            with gr.Column(scale=1):
-                jenis = gr.Dropdown(JENIS_KUE, value=JENIS_KUE[0], label="Jenis kue")
+
+        with gr.Row(equal_height=False):
+            with gr.Column(scale=4, elem_classes="panel"):
+                gr.HTML('<div class="judul-bagian">1. Pilih kue</div>')
+                jenis = gr.Radio(JENIS_KUE, value=JENIS_KUE[0], show_label=False)
+
+                gr.HTML('<div class="judul-bagian">2. Atur suasana foto (opsional)</div>')
                 prompt = gr.Textbox(
-                    label="Prompt tambahan",
-                    placeholder="on a banana leaf, top view, natural light",
+                    show_label=False,
+                    placeholder="contoh: on a banana leaf, top view, natural light",
                     lines=2,
+                    info="Tulis dalam bahasa Inggris, misalnya alas, sudut kamera, atau pencahayaan",
                 )
-                negative = gr.Textbox(
-                    label="Negative prompt",
-                    value="blurry, low quality, text, watermark, deformed",
+                deskripsi = gr.Checkbox(
+                    value=True,
+                    label="Tambahkan ciri khas kue secara otomatis",
+                    info="Disarankan tetap menyala, tanpa ini LoRA sering gagal mengenali kue",
                 )
-                steps = gr.Slider(10, 60, value=30, step=1, label="Steps")
-                guidance = gr.Slider(1.0, 15.0, value=7.0, step=0.5, label="Guidance scale")
+
+                with gr.Accordion("Pengaturan lanjutan", open=False):
+                    negative = gr.Textbox(
+                        label="Hindari (negative prompt)",
+                        value="blurry, low quality, text, watermark, logo, deformed",
+                    )
+                    steps = gr.Slider(10, 60, value=30, step=1, label="Jumlah langkah")
+                    guidance = gr.Slider(1.0, 15.0, value=7.0, step=0.5, label="Kepatuhan pada prompt")
+                    with gr.Row():
+                        seed = gr.Number(value=42, precision=0, label="Seed")
+                        acak = gr.Checkbox(value=False, label="Seed acak")
+
+                tombol = gr.Button("Buat gambar", variant="primary", elem_id="tombol-buat")
+
+            with gr.Column(scale=7, elem_classes="panel"):
                 with gr.Row():
-                    seed = gr.Number(value=42, precision=0, label="Seed")
-                    acak = gr.Checkbox(value=False, label="Seed acak")
-                tombol = gr.Button("Generate", variant="primary")
-            with gr.Column(scale=2):
-                with gr.Row():
-                    out_dasar = gr.Image(label="Model dasar (SDXL)", type="pil")
-                    out_lora = gr.Image(label="Dengan LoRA kue", type="pil")
-                info = gr.Markdown()
+                    with gr.Column():
+                        gr.HTML('<div class="label-gambar dasar">SDXL tanpa LoRA</div>')
+                        out_dasar = gr.Image(type="pil", show_label=False, height=440)
+                    with gr.Column():
+                        gr.HTML('<div class="label-gambar lora">SDXL dengan LoRA kue</div>')
+                        out_lora = gr.Image(type="pil", show_label=False, height=440)
+                info = gr.HTML(
+                    '<div class="kartu-info"><div class="judul-kecil">Cara pakai</div>'
+                    "Pilih kue, atur suasana foto kalau perlu, lalu tekan Buat gambar<br>"
+                    "Kedua gambar memakai prompt dan seed yang sama, jadi perbedaannya murni karena LoRA</div>"
+                )
+
+        gr.Examples(
+            [["klepon", "on a banana leaf, top view"],
+             ["serabi", "with palm sugar sauce in a small bowl"],
+             ["dadar gulung", "on a white plate, close-up"],
+             ["kue lapis", "slices on a plate, side view"]],
+            inputs=[jenis, prompt],
+            label="Contoh",
+        )
+
+        gr.HTML('<div id="kaki">Proyek 2 Generative AI CAK4KBB3 &nbsp;&middot;&nbsp; '
+                "Stable Diffusion XL dengan LoRA</div>")
 
         tombol.click(
             jalankan,
-            inputs=[prompt, jenis, negative, steps, guidance, seed, acak],
+            inputs=[prompt, jenis, deskripsi, negative, steps, guidance, seed, acak],
             outputs=[out_dasar, out_lora, seed, info],
         )
-        gr.Examples(
-            [["on a banana leaf, top view", "klepon"],
-             ["stacked on a white plate, close-up", "dadar gulung"],
-             ["freshly cooked in a clay pan", "serabi"]],
-            inputs=[prompt, jenis],
-        )
     return demo
-
 
 def main():
     global PIPE, ARGS
@@ -161,7 +240,7 @@ def main():
         print("Memuat SDXL + LoRA...")
         PIPE = siapkan_pipeline(ARGS.lora, ARGS.cpu_offload)
 
-    buat_ui().queue(max_size=8).launch(server_port=ARGS.port, share=ARGS.share)
+    buat_ui().queue(max_size=8).launch(server_port=ARGS.port, share=ARGS.share, theme=TEMA, css=CSS)
 
 
 if __name__ == "__main__":

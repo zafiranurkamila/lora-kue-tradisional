@@ -126,10 +126,10 @@ python training/latih.py training/configs/r32.json
 python training/plot_loss.py outputs/r16_baseline outputs/r8 outputs/r32 --out docs/hasil/kurva_loss_rank.png
 ```
 
-Pilih run terbaik berdasarkan **galeri**, bukan hanya angka loss. Run terbaik dipakai untuk generate gambar evaluasi:
+Pilih run terbaik berdasarkan **galeri**, bukan hanya angka loss. Model final yang terpilih adalah **r8 `checkpoint-1250`** (lihat Langkah 5b), dan dipakai untuk generate gambar evaluasi:
 
 ```powershell
-python training/generate.py --prompts eval/prompts.json --nama lora --lora outputs/<run_terbaik> --out outputs/eval_lora
+python training/generate.py --prompts eval/prompts.json --nama lora --lora outputs/r8/checkpoint-1250 --out outputs/eval_lora
 ```
 
 ## Langkah 6: Bagikan hasil
@@ -160,7 +160,24 @@ Temuan dari keempat run:
 - **Kurva loss ketiga rank hampir berimpit** (`docs/hasil/banding_rank.png`). Dengan seed yang sama, tiap langkah memakai timestep dan noise yang sama, jadi bentuk kurva ditentukan oleh timestep yang terambil, bukan oleh rank. Naiknya loss di langkah 1300–1500 juga terjadi di kedua run, jadi itu efek timestep, bukan tanda overfit. Karena itu pemilihan checkpoint memakai galeri dan evaluasi, bukan loss.
 - **Checkpoint 1000–1250 kandidat terbaik.** Di langkah 1500 klepon r8 dan r16 mulai menurun kualitasnya, sedangkan serabi justru paling meyakinkan di langkah 1250–1500. Jadi tidak ada satu langkah yang terbaik untuk semua kue.
 - **Learning rate lebih kecil memperlambat, bukan memperbaiki.** lr5e-5 di langkah 1500 kira-kira setara r16 di langkah 750–1000, tetapi lebih stabil di akhir (tidak ada klepon yang menurun atau logo). Loss halusnya juga hampir sama (`docs/hasil/banding_lr.png`), jadi perbedaannya hanya terlihat di galeri.
-- **Kandidat final** untuk dibandingkan dengan CLIP score di prompt evaluasi: r16 `checkpoint-1250`, r8 `checkpoint-1250` (file terkecil), r32 akhir, dan lr5e-5 akhir. Pemenangnya dipakai untuk evaluasi lengkap dan demo Gradio.
+- **Kandidat final** dibandingkan di Langkah 5b: r16 `checkpoint-1250`, r8 `checkpoint-1250`, r32 akhir, dan lr5e-5 akhir.
+
+## Langkah 5b: Pilih model final
+
+```powershell
+python training/banding_kandidat.py
+```
+
+Skrip ini membuat gambar dari 5 model (4 kandidat + SDXL polos) dengan prompt baru di `training/prompts_kandidat.json`, lalu menghitung CLIP score. Hasil dan analisisnya ada di `docs/hasil/banding_kandidat/`.
+
+**Model final: r8 `checkpoint-1250`** (22,3 MB), diputuskan 8 Des 2026.
+- Satu-satunya kandidat yang lapisan kue lapisnya muncul di kedua prompt.
+- CLIP score rata-ratanya 27,83, setara yang tertinggi. Selisih antarkandidat kurang dari 1,6 poin, jadi CLIP tidak menentukan.
+- File paling kecil.
+
+Cadangan: lr5e-5 akhir.
+
+**Temuan penting dari banding ini:** kalau prompt hanya berisi nama kue tanpa deskripsi, beberapa kue gagal. Paling parah serabi, misalnya `a photo of serabi on a banana leaf` menghasilkan daun kosong. Semua caption training memakai pola `a photo of <kue>, <deskripsi>`, jadi model lebih mengaitkan tampilan kue dengan deskripsinya. Karena itu demo Gradio sekarang otomatis menambahkan deskripsi singkat per kue (`DESKRIPSI_KUE` di `app/app.py`).
 - **Tulisan dan logo palsu** kadang muncul di pojok gambar. Foto dataset dadar gulung dan kue lapis sudah dicek (bagian bawah tiap foto diperbesar) dan tidak ada watermark yang terlihat, jadi kemungkinan besar ini kecenderungan SDXL sendiri untuk gaya "foto makanan dari internet". Untuk evaluasi dan demo dipakai negative prompt `text, watermark, logo`.
 - Dataset kue lapis mencampur kue lapis kukus dan lapis legit (dipanggang), dan `kue_lapis_04` sama persis dengan `kue_lapis_10`. Ini menjelaskan kenapa hasil kue lapis paling bervariasi.
 
