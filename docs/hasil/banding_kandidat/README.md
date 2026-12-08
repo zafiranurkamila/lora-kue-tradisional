@@ -35,9 +35,9 @@ Akibatnya:
 - **Evaluasi:** prompt di `eval/prompts.json` sebaiknya memuat deskripsi singkat, ditambah beberapa prompt nama saja sebagai uji ketahanan. Temuan ini juga dibahas jujur di laporan sebagai keterbatasan.
 - **Perbaikan di masa depan:** variasikan caption, sebagian hanya `a photo of <kue>` tanpa deskripsi, supaya nama kue membawa arti sendiri.
 
-## Rekomendasi
+## Keputusan
 
-**r8 checkpoint-1250**, dengan alasan:
+Model final: **r8 checkpoint-1250**, diputuskan 8 Des 2026. Alasannya:
 - satu-satunya kandidat yang lapisan kue lapisnya muncul di kedua prompt
 - CLIP rata-ratanya setara yang tertinggi
 - file paling kecil (22,3 MB)

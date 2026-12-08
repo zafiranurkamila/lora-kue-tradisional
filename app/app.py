@@ -6,8 +6,8 @@ Pemakaian:
     python app/app.py --dummy
 
     # Beneran (di PC Zafira):
-    python app/app.py --lora outputs/lora_kue_v1
-    python app/app.py --lora outputs/lora_kue_v1/pytorch_lora_weights.safetensors --share
+    python app/app.py --lora outputs/r8/checkpoint-1250        # model final
+    python app/app.py --lora outputs/r8/checkpoint-1250 --share
 
 Catatan:
 - Pipeline dimuat SEKALI lewat muat_pipeline() dari training/pipeline.py.
@@ -70,20 +70,33 @@ def gambar_dummy(teks: str, seed: int, warna: str) -> Image.Image:
 
 
 # ---------------------------------------------------------------- handler
-def susun_prompt(jenis_kue: str, prompt: str) -> str:
-    """Pastikan prompt diawali 'a photo of <kue>' sesuai format caption training."""
+# Deskripsi singkat per kue, diambil dari pola caption training. Tanpa deskripsi, LoRA sering
+# gagal (misalnya "a photo of serabi on a banana leaf" menghasilkan daun kosong), karena model
+# lebih mengaitkan tampilan kue dengan deskripsinya daripada dengan namanya.
+# Lihat docs/hasil/banding_kandidat/README.md.
+DESKRIPSI_KUE = {
+    "klepon": "green glutinous rice balls coated with grated coconut",
+    "serabi": "round white rice flour pancakes with holey surface",
+    "dadar gulung": "green pandan crepe rolls with sweet coconut filling",
+    "kue lapis": "layered steamed cake slices",
+}
+
+
+def susun_prompt(jenis_kue: str, prompt: str, pakai_deskripsi: bool = True) -> str:
+    """Susun prompt dengan pola caption training: 'a photo of <kue>, <deskripsi>, <prompt tambahan>'."""
     prompt = (prompt or "").strip()
     awalan = f"a photo of {jenis_kue}"
     if prompt.lower().startswith(awalan):
         return prompt
-    return f"{awalan}, {prompt}" if prompt else awalan
+    deskripsi = DESKRIPSI_KUE.get(jenis_kue) if pakai_deskripsi else None
+    return ", ".join(bagian for bagian in (awalan, deskripsi, prompt) if bagian)
 
 
-def jalankan(prompt, jenis_kue, negative, steps, guidance, seed, acak_seed):
+def jalankan(prompt, jenis_kue, pakai_deskripsi, negative, steps, guidance, seed, acak_seed):
     if acak_seed or seed is None or seed < 0:
         seed = random.randint(0, MAX_SEED)
     seed = int(seed)
-    full_prompt = susun_prompt(jenis_kue, prompt)
+    full_prompt = susun_prompt(jenis_kue, prompt, pakai_deskripsi)
 
     if ARGS.dummy:
         info = f"{full_prompt}\nsteps={steps} cfg={guidance} seed={seed}"
@@ -112,9 +125,13 @@ def buat_ui():
                     placeholder="on a banana leaf, top view, natural light",
                     lines=2,
                 )
+                deskripsi = gr.Checkbox(
+                    value=True,
+                    label="Tambahkan deskripsi kue otomatis (disarankan)",
+                )
                 negative = gr.Textbox(
                     label="Negative prompt",
-                    value="blurry, low quality, text, watermark, deformed",
+                    value="blurry, low quality, text, watermark, logo, deformed",
                 )
                 steps = gr.Slider(10, 60, value=30, step=1, label="Steps")
                 guidance = gr.Slider(1.0, 15.0, value=7.0, step=0.5, label="Guidance scale")
@@ -130,7 +147,7 @@ def buat_ui():
 
         tombol.click(
             jalankan,
-            inputs=[prompt, jenis, negative, steps, guidance, seed, acak],
+            inputs=[prompt, jenis, deskripsi, negative, steps, guidance, seed, acak],
             outputs=[out_dasar, out_lora, seed, info],
         )
         gr.Examples(
