@@ -139,14 +139,30 @@ Upload ke Drive:
 - `kurva_loss.png`, `galeri.png`, `konfigurasi.json`, `ringkasan.json` dari tiap run
 - folder `outputs/eval_lora/` untuk Celsyka
 
-Tabel ringkas eksperimen (isi setelah semua run selesai):
+Salin hasil yang ringan ke `docs/hasil/<run>/` supaya bisa di-commit (file LoRA tetap lewat Drive):
 
-| Run | Rank | LR | Langkah | Waktu | Loss akhir (halus) | Catatan visual |
-|---|---|---|---|---|---|---|
-| r16_baseline | 16 | 1e-4 | 1500 | | | |
-| r8 | 8 | 1e-4 | 1500 | | | |
-| r32 | 32 | 1e-4 | 1500 | | | |
-| lr5e-5 | 16 | 5e-5 | 1500 | | | |
+```powershell
+python training/salin_hasil.py outputs/r16_baseline outputs/r8 outputs/r32 outputs/lr5e-5
+```
+
+Tabel ringkas eksperimen (angka dari `docs/hasil/<run>/hasil.json`; semua run di RTX 5060 Ti 16 GB, seed 42, 116 foto):
+
+| Run | Rank | LR | Langkah | Waktu | Puncak VRAM | File LoRA | Loss halus (awal → akhir) | Catatan visual |
+|---|---|---|---|---|---|---|---|---|
+| r16_baseline | 16 | 1e-4 | 1500 | 164,7 menit | 10,9 GB | 44,5 MB | 0,161 → 0,149 | Klepon dan serabi sudah benar sejak langkah 250. Perubahan besar di langkah 250–750, setelah itu kecil. Di langkah 1500 klepon mulai berbintik kasar dan muncul logo di pojok gambar kue lapis |
+| r8 | 8 | 1e-4 | 1500 | 165,2 menit | 11,0 GB | 22,3 MB | 0,158 → 0,147 | Hasil mirip r16. Serabi langkah 1250–1500 paling meyakinkan (putih bersarang, kuah di mangkuk). Klepon langkah 1500 jadi buram dan menggumpal. Tulisan mirip watermark muncul di dadar gulung langkah 500–1250 |
+| r32 | 32 | 1e-4 | 1500 | 163,4 menit | 11,1 GB | 88,8 MB | 0,161 → 0,149 | Tidak jelas lebih baik dari r16/r8. Klepon tetap rapi sampai langkah 1500 (tidak menurun seperti r8). Serabi langkah 1000–1250 kecokelatan dan tipis mirip crepe, baru di langkah 1500 putih bersarang dengan kuah. Dadar gulung langkah 1500 isiannya terlihat. Tulisan palsu ("KUE ...") di kue lapis langkah 500 |
+| lr5e-5 | 16 | 5e-5 | 1500 | 169,0 menit | 10,9 GB | 44,5 MB | 0,161 → 0,150 | Belajar lebih lambat. Di langkah 250–500 serabi masih berbentuk seperti pangsit dan kue lapis masih mirip SDXL polos (potongan kecil warna pelangi). Bentuk benar baru dari langkah 750. Sebaliknya, langkah 1500 paling stabil: klepon tidak menurun dan tidak ada logo di kue lapis. Serabi lebih halus, kurang bersarang. Tulisan palsu di dadar gulung langkah 250 dan 1250 |
+
+Temuan dari keempat run:
+- **Rank hampir tidak memengaruhi waktu dan VRAM** (163–165 menit, 10,9–11,1 GB untuk ketiga rank). Beban utama adalah UNet SDXL yang dibekukan (sekitar 2,6 miliar parameter), sedangkan parameter LoRA hanya puluhan juta. Yang berubah jelas adalah ukuran file, sebanding dengan rank: 22,3 MB (r8), 44,5 MB (r16), 88,8 MB (r32).
+- **Rank lebih besar tidak memberi hasil yang jelas lebih baik.** Dengan 116 foto dan 4 jenis kue, rank 8 sudah cukup menangkap bentuk dan tekstur. r32 sedikit lebih stabil di langkah akhir (klepon tidak menurun), tetapi filenya 4 kali r8.
+- **Kurva loss ketiga rank hampir berimpit** (`docs/hasil/banding_rank.png`). Dengan seed yang sama, tiap langkah memakai timestep dan noise yang sama, jadi bentuk kurva ditentukan oleh timestep yang terambil, bukan oleh rank. Naiknya loss di langkah 1300–1500 juga terjadi di kedua run, jadi itu efek timestep, bukan tanda overfit. Karena itu pemilihan checkpoint memakai galeri dan evaluasi, bukan loss.
+- **Checkpoint 1000–1250 kandidat terbaik.** Di langkah 1500 klepon r8 dan r16 mulai menurun kualitasnya, sedangkan serabi justru paling meyakinkan di langkah 1250–1500. Jadi tidak ada satu langkah yang terbaik untuk semua kue.
+- **Learning rate lebih kecil memperlambat, bukan memperbaiki.** lr5e-5 di langkah 1500 kira-kira setara r16 di langkah 750–1000, tetapi lebih stabil di akhir (tidak ada klepon yang menurun atau logo). Loss halusnya juga hampir sama (`docs/hasil/banding_lr.png`), jadi perbedaannya hanya terlihat di galeri.
+- **Kandidat final** untuk dibandingkan dengan CLIP score di prompt evaluasi: r16 `checkpoint-1250`, r8 `checkpoint-1250` (file terkecil), r32 akhir, dan lr5e-5 akhir. Pemenangnya dipakai untuk evaluasi lengkap dan demo Gradio.
+- **Tulisan dan logo palsu** kadang muncul di pojok gambar. Foto dataset dadar gulung dan kue lapis sudah dicek (bagian bawah tiap foto diperbesar) dan tidak ada watermark yang terlihat, jadi kemungkinan besar ini kecenderungan SDXL sendiri untuk gaya "foto makanan dari internet". Untuk evaluasi dan demo dipakai negative prompt `text, watermark, logo`.
+- Dataset kue lapis mencampur kue lapis kukus dan lapis legit (dipanggang), dan `kue_lapis_04` sama persis dengan `kue_lapis_10`. Ini menjelaskan kenapa hasil kue lapis paling bervariasi.
 
 ---
 
@@ -154,6 +170,7 @@ Tabel ringkas eksperimen (isi setelah semua run selesai):
 
 | Langkah | Pesan error (salin utuh) | Penyebab | Solusi |
 |---|---|---|---|
+| 3 | `ValueError: Found metadata files with different extensions: ['.csv', '.jsonl']` | Zip dataset membawa `metadata.csv` (file bantu edit caption) ke `train/`. Loader imagefolder Hugging Face hanya menerima satu jenis file metadata | `metadata.csv` dipindah keluar dari `train/` dan `holdout/`. `zip_dataset.py` tidak lagi memasukkan CSV, dan `latih.py` sekarang berhenti dengan pesan jelas kalau masih ada (PR `fix/sumber-serabi`) |
 | 1 | `OSError: madebyollin/sdxl-vae-fp16-fix does not appear to have a file named diffusion_pytorch_model.fp16.bin.` | Skrip resmi memakai `--variant fp16` untuk semua model, termasuk VAE. Repo VAE fp16-fix tidak punya file varian fp16 | `pretrained_vae_model_name_or_path` dihapus dari config. Training memakai VAE bawaan SDXL dalam float32 (skrip otomatis memakai fp32 untuk VAE bawaan, jadi tidak ada risiko NaN). VAE tidak ikut dilatih, jadi generate tetap boleh memakai VAE fp16-fix |
 
 Kemungkinan masalah yang sudah diantisipasi:

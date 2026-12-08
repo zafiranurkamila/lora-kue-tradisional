@@ -1,0 +1,5 @@
+p1: a photo of klepon, green rice balls coated with grated coconut on a banana leaf
+p2: a photo of serabi, round rice flour pancakes with palm sugar sauce on a plate
+p3: a photo of dadar gulung, green pandan crepes rolled with sweet coconut filling
+p4: a photo of kue lapis, colorful layered steamed cake slices on a plate
+seed: 42

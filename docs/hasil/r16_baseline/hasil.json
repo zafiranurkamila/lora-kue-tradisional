@@ -1,0 +1,12 @@
+{
+  "run": "r16_baseline",
+  "nama": "r16_baseline",
+  "mulai": "2026-12-07 14:53",
+  "durasi_menit": 164.7,
+  "puncak_vram_gb": 10.9,
+  "berhasil": true,
+  "lanjutan": false,
+  "ukuran_lora_mb": 44.5,
+  "loss_awal_halus": 0.161,
+  "loss_akhir_halus": 0.1492
+}
