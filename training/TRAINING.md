@@ -151,13 +151,14 @@ Tabel ringkas eksperimen (angka dari `docs/hasil/<run>/hasil.json`; semua run di
 |---|---|---|---|---|---|---|---|---|
 | r16_baseline | 16 | 1e-4 | 1500 | 164,7 menit | 10,9 GB | 44,5 MB | 0,161 → 0,149 | Klepon dan serabi sudah benar sejak langkah 250. Perubahan besar di langkah 250–750, setelah itu kecil. Di langkah 1500 klepon mulai berbintik kasar dan muncul logo di pojok gambar kue lapis |
 | r8 | 8 | 1e-4 | 1500 | 165,2 menit | 11,0 GB | 22,3 MB | 0,158 → 0,147 | Hasil mirip r16. Serabi langkah 1250–1500 paling meyakinkan (putih bersarang, kuah di mangkuk). Klepon langkah 1500 jadi buram dan menggumpal. Tulisan mirip watermark muncul di dadar gulung langkah 500–1250 |
-| r32 | 32 | 1e-4 | 1500 | | | | | |
+| r32 | 32 | 1e-4 | 1500 | 163,4 menit | 11,1 GB | 88,8 MB | 0,161 → 0,149 | Tidak jelas lebih baik dari r16/r8. Klepon tetap rapi sampai langkah 1500 (tidak menurun seperti r8). Serabi langkah 1000–1250 kecokelatan dan tipis mirip crepe, baru di langkah 1500 putih bersarang dengan kuah. Dadar gulung langkah 1500 isiannya terlihat. Tulisan palsu ("KUE ...") di kue lapis langkah 500 |
 | lr5e-5 | 16 | 5e-5 | 1500 | | | | | |
 
-Temuan sementara (r16 dan r8):
-- **Rank hampir tidak memengaruhi waktu dan VRAM.** Beban utama adalah UNet SDXL yang dibekukan (sekitar 2,6 miliar parameter), sedangkan parameter LoRA hanya puluhan juta. Yang berubah jelas adalah ukuran file: rank 8 setengah dari rank 16.
-- **Kurva loss r8 dan r16 hampir berimpit** (`docs/hasil/banding_rank.png`). Dengan seed yang sama, tiap langkah memakai timestep dan noise yang sama, jadi bentuk kurva ditentukan oleh timestep yang terambil, bukan oleh rank. Naiknya loss di langkah 1300–1500 juga terjadi di kedua run, jadi itu efek timestep, bukan tanda overfit. Karena itu pemilihan checkpoint memakai galeri dan evaluasi, bukan loss.
-- **Checkpoint 1000–1250 kandidat terbaik.** Di langkah 1500 beberapa kue (terutama klepon) mulai menurun kualitasnya. Keputusan akhir menunggu r32, lr5e-5, dan CLIP score.
+Temuan sementara (r8, r16, r32):
+- **Rank hampir tidak memengaruhi waktu dan VRAM** (163–165 menit, 10,9–11,1 GB untuk ketiga rank). Beban utama adalah UNet SDXL yang dibekukan (sekitar 2,6 miliar parameter), sedangkan parameter LoRA hanya puluhan juta. Yang berubah jelas adalah ukuran file, sebanding dengan rank: 22,3 MB (r8), 44,5 MB (r16), 88,8 MB (r32).
+- **Rank lebih besar tidak memberi hasil yang jelas lebih baik.** Dengan 116 foto dan 4 jenis kue, rank 8 sudah cukup menangkap bentuk dan tekstur. r32 sedikit lebih stabil di langkah akhir (klepon tidak menurun), tetapi filenya 4 kali r8.
+- **Kurva loss ketiga rank hampir berimpit** (`docs/hasil/banding_rank.png`). Dengan seed yang sama, tiap langkah memakai timestep dan noise yang sama, jadi bentuk kurva ditentukan oleh timestep yang terambil, bukan oleh rank. Naiknya loss di langkah 1300–1500 juga terjadi di kedua run, jadi itu efek timestep, bukan tanda overfit. Karena itu pemilihan checkpoint memakai galeri dan evaluasi, bukan loss.
+- **Checkpoint 1000–1250 kandidat terbaik.** Di langkah 1500 klepon r8 dan r16 mulai menurun kualitasnya, sedangkan serabi justru paling meyakinkan di langkah 1250–1500. Jadi tidak ada satu langkah yang terbaik untuk semua kue. Keputusan akhir menunggu r32, lr5e-5, dan CLIP score.
 - **Tulisan dan logo palsu** kadang muncul di pojok gambar. Foto dataset dadar gulung dan kue lapis sudah dicek (bagian bawah tiap foto diperbesar) dan tidak ada watermark yang terlihat, jadi kemungkinan besar ini kecenderungan SDXL sendiri untuk gaya "foto makanan dari internet". Untuk evaluasi dan demo dipakai negative prompt `text, watermark, logo`.
 - Dataset kue lapis mencampur kue lapis kukus dan lapis legit (dipanggang), dan `kue_lapis_04` sama persis dengan `kue_lapis_10`. Ini menjelaskan kenapa hasil kue lapis paling bervariasi.
 
