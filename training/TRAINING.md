@@ -161,6 +161,8 @@ Temuan dari keempat run:
 - **Checkpoint 1000–1250 kandidat terbaik.** Di langkah 1500 klepon r8 dan r16 mulai menurun kualitasnya, sedangkan serabi justru paling meyakinkan di langkah 1250–1500. Jadi tidak ada satu langkah yang terbaik untuk semua kue.
 - **Learning rate lebih kecil memperlambat, bukan memperbaiki.** lr5e-5 di langkah 1500 kira-kira setara r16 di langkah 750–1000, tetapi lebih stabil di akhir (tidak ada klepon yang menurun atau logo). Loss halusnya juga hampir sama (`docs/hasil/banding_lr.png`), jadi perbedaannya hanya terlihat di galeri.
 - **Kandidat final** dibandingkan di Langkah 5b: r16 `checkpoint-1250`, r8 `checkpoint-1250`, r32 akhir, dan lr5e-5 akhir.
+- **Tulisan dan logo palsu** kadang muncul di pojok gambar. Foto dataset dadar gulung dan kue lapis sudah dicek (bagian bawah tiap foto diperbesar) dan tidak ada watermark yang terlihat, jadi kemungkinan besar ini kecenderungan SDXL sendiri untuk gaya "foto makanan dari internet". Untuk evaluasi dan demo dipakai negative prompt `text, watermark, logo`.
+- Dataset kue lapis mencampur kue lapis kukus dan lapis legit (dipanggang), dan `kue_lapis_04` sama persis dengan `kue_lapis_10`. Ini menjelaskan kenapa hasil kue lapis paling bervariasi.
 
 ## Langkah 5b: Pilih model final
 
@@ -178,8 +180,6 @@ Skrip ini membuat gambar dari 5 model (4 kandidat + SDXL polos) dengan prompt ba
 Cadangan: lr5e-5 akhir.
 
 **Temuan penting dari banding ini:** kalau prompt hanya berisi nama kue tanpa deskripsi, beberapa kue gagal. Paling parah serabi, misalnya `a photo of serabi on a banana leaf` menghasilkan daun kosong. Semua caption training memakai pola `a photo of <kue>, <deskripsi>`, jadi model lebih mengaitkan tampilan kue dengan deskripsinya. Karena itu demo Gradio sekarang otomatis menambahkan deskripsi singkat per kue (`DESKRIPSI_KUE` di `app/app.py`).
-- **Tulisan dan logo palsu** kadang muncul di pojok gambar. Foto dataset dadar gulung dan kue lapis sudah dicek (bagian bawah tiap foto diperbesar) dan tidak ada watermark yang terlihat, jadi kemungkinan besar ini kecenderungan SDXL sendiri untuk gaya "foto makanan dari internet". Untuk evaluasi dan demo dipakai negative prompt `text, watermark, logo`.
-- Dataset kue lapis mencampur kue lapis kukus dan lapis legit (dipanggang), dan `kue_lapis_04` sama persis dengan `kue_lapis_10`. Ini menjelaskan kenapa hasil kue lapis paling bervariasi.
 
 ---
 
