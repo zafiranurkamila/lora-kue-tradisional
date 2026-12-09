@@ -1,0 +1,28 @@
+{
+  "seeds": [42, 123, 777],
+  "steps": 30,
+  "guidance": 7.0,
+  "negative_prompt": "text, watermark, logo, blurry, low quality",
+  "kue": {
+    "klepon": [
+      "a photo of klepon, green glutinous rice balls coated with grated coconut, on a banana leaf",
+      "a photo of klepon, small green glutinous rice balls coated with grated coconut, on a white plate",
+      "a photo of klepon on a plate"
+    ],
+    "serabi": [
+      "a photo of serabi, round white rice flour pancakes with holey surface, on a white plate",
+      "a photo of serabi, round white coconut milk pancakes with brown crispy edges, on a wooden tray",
+      "a photo of serabi on a banana leaf"
+    ],
+    "dadar gulung": [
+      "a photo of dadar gulung, three green pandan crepe rolls with coconut filling, on a white plate",
+      "a photo of dadar gulung, two green pandan crepe rolls cut in half showing brown coconut filling, on a banana leaf",
+      "a photo of dadar gulung on a plate"
+    ],
+    "kue lapis": [
+      "a photo of kue lapis, red and white striped steamed layer cake slices on a white plate",
+      "a photo of kue lapis, green and white striped steamed layer cake, cut slices on a plate",
+      "a photo of kue lapis on a plate"
+    ]
+  }
+}
