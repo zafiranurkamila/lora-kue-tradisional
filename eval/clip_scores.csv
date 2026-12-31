@@ -1,0 +1,73 @@
+model,kue,file,skor
+SDXL polos,dadar gulung,base_dadar gulung_p1_s123.png,0.8536
+SDXL polos,dadar gulung,base_dadar gulung_p1_s42.png,0.8411
+SDXL polos,dadar gulung,base_dadar gulung_p1_s777.png,0.8386
+SDXL polos,dadar gulung,base_dadar gulung_p2_s123.png,0.8208
+SDXL polos,dadar gulung,base_dadar gulung_p2_s42.png,0.8685
+SDXL polos,dadar gulung,base_dadar gulung_p2_s777.png,0.8227
+SDXL polos,dadar gulung,base_dadar gulung_p3_s123.png,0.8001
+SDXL polos,dadar gulung,base_dadar gulung_p3_s42.png,0.8422
+SDXL polos,dadar gulung,base_dadar gulung_p3_s777.png,0.8084
+SDXL polos,klepon,base_klepon_p1_s123.png,0.847
+SDXL polos,klepon,base_klepon_p1_s42.png,0.808
+SDXL polos,klepon,base_klepon_p1_s777.png,0.8544
+SDXL polos,klepon,base_klepon_p2_s123.png,0.8876
+SDXL polos,klepon,base_klepon_p2_s42.png,0.8588
+SDXL polos,klepon,base_klepon_p2_s777.png,0.9028
+SDXL polos,klepon,base_klepon_p3_s123.png,0.791
+SDXL polos,klepon,base_klepon_p3_s42.png,0.8782
+SDXL polos,klepon,base_klepon_p3_s777.png,0.8228
+SDXL polos,kue lapis,base_kue lapis_p1_s123.png,0.7906
+SDXL polos,kue lapis,base_kue lapis_p1_s42.png,0.8286
+SDXL polos,kue lapis,base_kue lapis_p1_s777.png,0.8252
+SDXL polos,kue lapis,base_kue lapis_p2_s123.png,0.861
+SDXL polos,kue lapis,base_kue lapis_p2_s42.png,0.833
+SDXL polos,kue lapis,base_kue lapis_p2_s777.png,0.8496
+SDXL polos,kue lapis,base_kue lapis_p3_s123.png,0.7875
+SDXL polos,kue lapis,base_kue lapis_p3_s42.png,0.7031
+SDXL polos,kue lapis,base_kue lapis_p3_s777.png,0.8111
+SDXL polos,serabi,base_serabi_p1_s123.png,0.7679
+SDXL polos,serabi,base_serabi_p1_s42.png,0.7705
+SDXL polos,serabi,base_serabi_p1_s777.png,0.7718
+SDXL polos,serabi,base_serabi_p2_s123.png,0.787
+SDXL polos,serabi,base_serabi_p2_s42.png,0.7512
+SDXL polos,serabi,base_serabi_p2_s777.png,0.7021
+SDXL polos,serabi,base_serabi_p3_s123.png,0.5851
+SDXL polos,serabi,base_serabi_p3_s42.png,0.6538
+SDXL polos,serabi,base_serabi_p3_s777.png,0.6124
+LoRA r8,dadar gulung,lora_dadar gulung_p1_s123.png,0.8706
+LoRA r8,dadar gulung,lora_dadar gulung_p1_s42.png,0.8658
+LoRA r8,dadar gulung,lora_dadar gulung_p1_s777.png,0.8819
+LoRA r8,dadar gulung,lora_dadar gulung_p2_s123.png,0.8394
+LoRA r8,dadar gulung,lora_dadar gulung_p2_s42.png,0.8692
+LoRA r8,dadar gulung,lora_dadar gulung_p2_s777.png,0.8713
+LoRA r8,dadar gulung,lora_dadar gulung_p3_s123.png,0.857
+LoRA r8,dadar gulung,lora_dadar gulung_p3_s42.png,0.8444
+LoRA r8,dadar gulung,lora_dadar gulung_p3_s777.png,0.8401
+LoRA r8,klepon,lora_klepon_p1_s123.png,0.9269
+LoRA r8,klepon,lora_klepon_p1_s42.png,0.849
+LoRA r8,klepon,lora_klepon_p1_s777.png,0.9107
+LoRA r8,klepon,lora_klepon_p2_s123.png,0.9267
+LoRA r8,klepon,lora_klepon_p2_s42.png,0.9233
+LoRA r8,klepon,lora_klepon_p2_s777.png,0.9224
+LoRA r8,klepon,lora_klepon_p3_s123.png,0.9036
+LoRA r8,klepon,lora_klepon_p3_s42.png,0.8506
+LoRA r8,klepon,lora_klepon_p3_s777.png,0.8784
+LoRA r8,kue lapis,lora_kue lapis_p1_s123.png,0.8597
+LoRA r8,kue lapis,lora_kue lapis_p1_s42.png,0.8313
+LoRA r8,kue lapis,lora_kue lapis_p1_s777.png,0.8711
+LoRA r8,kue lapis,lora_kue lapis_p2_s123.png,0.8862
+LoRA r8,kue lapis,lora_kue lapis_p2_s42.png,0.861
+LoRA r8,kue lapis,lora_kue lapis_p2_s777.png,0.8977
+LoRA r8,kue lapis,lora_kue lapis_p3_s123.png,0.839
+LoRA r8,kue lapis,lora_kue lapis_p3_s42.png,0.8565
+LoRA r8,kue lapis,lora_kue lapis_p3_s777.png,0.8309
+LoRA r8,serabi,lora_serabi_p1_s123.png,0.7579
+LoRA r8,serabi,lora_serabi_p1_s42.png,0.7903
+LoRA r8,serabi,lora_serabi_p1_s777.png,0.808
+LoRA r8,serabi,lora_serabi_p2_s123.png,0.8391
+LoRA r8,serabi,lora_serabi_p2_s42.png,0.834
+LoRA r8,serabi,lora_serabi_p2_s777.png,0.7925
+LoRA r8,serabi,lora_serabi_p3_s123.png,0.6013
+LoRA r8,serabi,lora_serabi_p3_s42.png,0.5746
+LoRA r8,serabi,lora_serabi_p3_s777.png,0.707
