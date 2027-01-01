@@ -35,7 +35,7 @@ Perbandingan visual ada di `../docs/hasil/evaluasi/` (galeri per kue dan `tabel_
 | `clip_scores.csv` | Hasil skor per gambar (kolom `model`, `kue`, `file`, `skor`). |
 | `analisis_clip.py` | Merangkum skor per jenis prompt dan per kue. |
 | `buat_galeri.py` | Membuat galeri perbandingan dan tabel di `docs/hasil/evaluasi/`. |
-| `buat_survei.py` | Menyiapkan pasangan gambar acak (A/B) dan `kunci.csv` untuk survei buta. Opsional. |
+| `buat_survei.py` | Menyiapkan pasangan gambar acak (A/B) dan `kunci.csv` untuk survei buta. Disiapkan tetapi tidak dijalankan untuk laporan ini. |
 
 ## Cara menjalankan
 
@@ -95,4 +95,4 @@ Perintah ini memilih satu pasangan gambar untuk tiap kombinasi kue dan prompt (1
 - CLIP mengukur kemiripan visual dengan foto holdout, bukan kebenaran detail kue. Skor tinggi tidak otomatis berarti gambar tampak realistis bagi manusia.
 - Hanya 16 foto holdout, jadi acuan per kue terbatas.
 - Skor `p3` (nama saja) pada serabi rendah di kedua model (LoRA r8 0,6276, SDXL polos 0,6171), hampir tidak ada perbaikan.
-- Penilaian visual dilakukan oleh tim. (Sesuaikan baris ini kalau survei benar-benar dijalankan.)
+- Penilaian visual dilakukan oleh tim.
